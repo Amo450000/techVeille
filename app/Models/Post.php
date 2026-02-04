@@ -6,5 +6,12 @@ use Illuminate\Database\Eloquent\Model;
 
 class Post extends Model
 {
-    //
+    protected $fillable = [
+        'title',
+        'url',
+        'autors',
+        'content',
+        'summary',
+        'pub_date',
+    ];
 }

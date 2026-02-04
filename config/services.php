@@ -35,4 +35,11 @@ return [
         ],
     ],
 
+    // For Ollama service
+
+    'ollama' => [
+        'url'   => env('OLLAMA_URL'),
+        'model' => env('OLLAMA_MODEL'),
+    ],
+
 ];

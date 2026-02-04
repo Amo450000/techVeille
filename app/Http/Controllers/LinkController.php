@@ -77,10 +77,7 @@ class LinkController extends Controller
                     'text' => $text,
                 ];
             } catch (\Exception $e) {
-                $results[] = [
-                    'url' => $url,
-                    'error' => $e->getMessage(),
-                ];
+
             }
         }
 
