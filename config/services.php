@@ -42,4 +42,15 @@ return [
         'model' => env('OLLAMA_MODEL'),
     ],
 
+    'groq' => [
+        'url' => env('GROQ_API_URL'),
+        'model' => env('GROQ_API_MODEL'),
+        'key' => env('GROQ_API_KEY'),
+    ],
+
+    'google' => [
+        'url' => env('GOOGLE_STUDIO_API_URL'),
+        'key' => env('GOOGLE_STUDIO_API_KEY'),
+    ],
+
 ];

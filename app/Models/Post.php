@@ -12,6 +12,7 @@ class Post extends Model
         'autors',
         'content',
         'summary',
+        'source',
         'pub_date',
     ];
 }
