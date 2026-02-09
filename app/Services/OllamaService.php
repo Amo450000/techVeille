@@ -17,7 +17,7 @@ class OllamaService
                     'stream' => false,
                     'options' => [
                         'temperature' => 0.1,
-                        'num_ctx' => 2048,
+                        'num_ctx' => 4096,
                         'top_p' => 0.8,
                         'num_predict' => 100,
                     ],

@@ -7,6 +7,7 @@ use Illuminate\Support\Str;
 use Illuminate\Bus\Batchable;
 use Illuminate\Bus\Queueable;
 use App\Services\GoogleService;
+use App\Services\OllamaService;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Queue\SerializesModels;
@@ -30,6 +31,14 @@ class ProcessArticleJob implements ShouldQueue
 
     public function handle(GoogleService $google)
     {
+        if (Post::where('url', $this->url)->exists()) {
+            Log::info('Article already exists, skipped', [
+                'url' => $this->url,
+            ]);
+        
+            return;
+        }
+    
         try {
 
             /*
@@ -37,7 +46,13 @@ class ProcessArticleJob implements ShouldQueue
             | 1. SCRAP
             |----------------------------------
             */
-            $response = Http::withoutVerifying()->get($this->url);
+            $response = Http::withoutVerifying()
+            ->withHeaders([
+                'User-Agent' => 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0 Safari/537.36',
+                'Accept-Language' => 'en-US,en;q=0.9',
+            ])
+            ->get($this->url);
+            
             $html = $response->body();
 
             $html = preg_replace('#<script(.*?)>(.*?)</script>#is', '', $html);
@@ -61,6 +76,16 @@ class ProcessArticleJob implements ShouldQueue
             //$textLimited = Str::limit($text, 8000);
             $textLimited = mb_substr($text, 0, 8000);
             //$textLimited = $text;
+
+            if (Str::contains($text, [
+                'Access Denied',
+                'permission to access',
+                'captcha',
+                'bot detection'
+            ])) {
+                Log::warning('Blocked scraping', ['url'=>$this->url]);
+                return;
+            }
 
             $prompt = view('prompts.scientific_summary', [
                 'content' => $textLimited
@@ -97,7 +122,7 @@ class ProcessArticleJob implements ShouldQueue
             |----------------------------------
             */
             
-            Post::create([
+            $post = Post::create([
                 'title' => $json['title'] ?? 'Titre non disponible',
                 'url' => $this->url,
                 'autors' => $json['authors'] ?? 'Inedit',
@@ -106,6 +131,13 @@ class ProcessArticleJob implements ShouldQueue
                 'source' => $json['source'] ?? '',
                 'pub_date' => $json['publication_date'] ?? "1000-01-01 00:00:00",
             ]);
+
+            foreach ($json['key_points'] as $kp) {
+                $post->keyPoints()->create([
+                    'point' => $kp['point'],
+                    'content' => $kp['content'],
+                ]);
+            }
 
             Log::info('Article processed', [
                 'url' => $this->url
